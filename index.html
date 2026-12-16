@@ -555,7 +555,7 @@ if (inApp && !standalone()) {
 // 받은 명함 화면에서는 설치 안내를 화살표까지 숨긴다
 window.addEventListener('hashchange', () => { if (!$('recv').hidden) $('iosArrow').hidden = true; });
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 route();
 if (!$('recv').hidden) $('iosArrow').hidden = true;
 </script>
