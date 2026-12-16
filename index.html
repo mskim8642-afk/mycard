@@ -38,35 +38,47 @@
   .rows span.k { color: var(--sub); min-width: 52px; flex: none; }
 
   /* 명함 미리보기 (실물 명함 90×50mm 비율) */
-  .biz { position: relative; aspect-ratio: 9 / 5; border-radius: 16px; padding: 20px 22px; overflow: hidden;
-         display: flex; flex-direction: column; justify-content: space-between;
-         box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 14px 32px rgba(15,23,42,.22); color: #fff;
-         background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 70%); }
-  .biz::before { content: ""; position: absolute; width: 70%; aspect-ratio: 1; right: -22%; top: -45%; border-radius: 50%;
-         background: radial-gradient(circle, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); pointer-events: none; }
-  .biz::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--bz-accent, #60a5fa); }
-  .biz.t-white { background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; --bz-accent: #2563eb; }
-  .biz.t-white::before { background: radial-gradient(circle, rgba(37,99,235,.10), rgba(37,99,235,0) 70%); }
-  .biz.t-black { background: linear-gradient(135deg, #27272a 0%, #09090b 75%); --bz-accent: #d4af37; }
-  .biz.t-black .b-org { color: #d4af37; }
-  .biz .b-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; }
-  .biz .b-org { font-size: 13px; font-weight: 700; letter-spacing: .02em; opacity: .92; line-height: 1.35; }
-  .biz .b-org small { display: block; font-weight: 500; opacity: .75; font-size: 12px; }
-  .biz .b-mono { flex: none; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 17px;
-         background: rgba(255,255,255,.14); }
-  .biz.t-white .b-mono { background: #e0e7ff; color: #1e3a8a; }
-  .biz .b-name { position: relative; font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
-  .biz .b-name span { font-size: 14px; font-weight: 500; opacity: .8; margin-left: 8px; letter-spacing: 0; }
-  .biz .b-lines { position: relative; display: grid; gap: 3px; font-size: 12.5px; opacity: .92; }
+  .biz { --bz-bg: linear-gradient(135deg, #1e3a8a 0%, #172554 45%, #0b1023 100%); --bz-ink: #ffffff; --bz-sub: rgba(255,255,255,.72);
+         --bz-acc: #93c5fd; --bz-line: rgba(255,255,255,.045);
+         position: relative; aspect-ratio: 9 / 5; border-radius: 18px; padding: 20px 22px 18px; overflow: clip; isolation: isolate;
+         display: grid; grid-template-rows: auto 1fr auto; row-gap: 10px; color: var(--bz-ink); background: var(--bz-bg);
+         box-shadow: 0 1px 1px rgba(0,0,0,.06), 0 6px 12px rgba(15,23,42,.10), 0 22px 44px rgba(15,23,42,.24); }
+  .biz::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+         background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.20), rgba(255,255,255,0) 55%),
+                     repeating-linear-gradient(135deg, var(--bz-line) 0 1px, transparent 1px 8px); }
+  .biz::after { content: ""; position: absolute; left: 0; top: 22px; height: 44px; width: 4px; border-radius: 0 4px 4px 0;
+         background: linear-gradient(var(--bz-acc), color-mix(in srgb, var(--bz-acc) 30%, transparent)); }
+  .biz.t-white  { --bz-bg: linear-gradient(160deg, #ffffff 0%, #eef2f7 100%); --bz-ink: #0f172a; --bz-sub: #475569; --bz-acc: #1d4ed8; --bz-line: rgba(15,23,42,.035); }
+  .biz.t-black  { --bz-bg: linear-gradient(135deg, #2a2a2e 0%, #0a0a0b 70%); --bz-ink: #f5f5f4; --bz-sub: rgba(245,245,244,.66); --bz-acc: #d4af37; }
+  .biz.t-forest { --bz-bg: linear-gradient(135deg, #047857 0%, #064e3b 45%, #022c22 100%); --bz-ink: #ecfdf5; --bz-sub: rgba(236,253,245,.72); --bz-acc: #6ee7b7; }
+  .biz.t-sunset { --bz-bg: linear-gradient(135deg, #5b21b6 0%, #be185d 58%, #c2410c 100%); --bz-ink: #ffffff; --bz-sub: rgba(255,255,255,.8); --bz-acc: #fde68a; }
+  .biz .b-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .biz .b-org { overflow-wrap: anywhere; font-size: 13px; font-weight: 700; letter-spacing: .03em; line-height: 1.35; min-width: 0; }
+  .biz .b-org small { display: block; font-weight: 500; color: var(--bz-sub); font-size: 11.5px; letter-spacing: .01em; }
+  .biz .b-mono { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px;
+         color: var(--bz-acc); box-shadow: inset 0 0 0 1.5px var(--bz-acc); background: color-mix(in srgb, var(--bz-acc) 12%, transparent); }
+  .biz .b-mid { align-self: center; }
+  .biz .b-name { overflow-wrap: anywhere; font-size: clamp(21px, 7vw, 27px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .biz .b-title { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--bz-acc); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+  .biz .b-title::before { content: ""; width: 18px; height: 1.5px; background: var(--bz-acc); border-radius: 2px; }
+  .biz .b-lines { display: grid; gap: 4px; font-size: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--bz-ink) 14%, transparent); color: var(--bz-ink); }
   .biz .b-lines div { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .biz .b-lines div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .biz .b-lines svg { flex: none; width: 13px; height: 13px; opacity: .8; }
+  .biz .b-lines div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .92; }
+  .biz .b-lines svg { flex: none; width: 12px; height: 12px; color: var(--bz-acc); }
+  .biz { animation: bizIn .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes bizIn { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  @media (prefers-reduced-motion: reduce) { .biz { animation: none; } }
   .qrcard { margin-top: 14px; }
-  .theme { display: flex; gap: 10px; }
-  .theme label { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+  .seg button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--sub); padding: 9px 6px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .theme { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .theme label { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
   .theme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .theme i { display: block; width: 100%; aspect-ratio: 9/5; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+  .theme i { display: block; width: 100%; aspect-ratio: 9/5; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
   .theme input:checked + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+  a.btn { display: block; text-align: center; text-decoration: none; }
+  .recvtop { text-align: center; color: var(--sub); font-size: 14px; margin: 16px 0 12px; }
 
   .qrwrap { margin-top: 16px; background: #fff; border-radius: 14px; padding: 10px; display: flex; justify-content: center; cursor: zoom-in; }
   .qrwrap svg { width: 100%; max-width: 300px; height: auto; display: block; }
@@ -115,14 +127,11 @@
     </div>
 
     <div id="cardBox" hidden>
-      <div class="biz" id="biz">
-        <div class="b-top"><div class="b-org" id="bOrg"></div><div class="b-mono" id="bMono"></div></div>
-        <div class="b-name" id="bName"></div>
-        <div class="b-lines" id="bLines"></div>
-      </div>
+      <div class="biz" id="biz"></div>
       <div class="card qrcard">
+        <div class="seg" id="mode"><button type="button" data-m="card">명함 + 연락처</button><button type="button" data-m="direct">연락처만 바로</button></div>
         <div class="qrwrap" id="qr" title="크게 보기" style="margin-top:0"></div>
-        <div class="hint">상대방이 기본 카메라 앱으로 이 QR을 비추면<br>「연락처에 추가」가 떠요. 저장 전에 고칠 수도 있어요.</div>
+        <div class="hint" id="qrHint"></div>
       </div>
       <div class="actions">
         <button class="btn primary wide" id="bigBtn">QR 크게 보여 주기</button>
@@ -164,9 +173,11 @@
       <fieldset>
         <legend>명함 색</legend>
         <div class="theme">
-          <label><input type="radio" name="theme" value="navy"><i style="background:linear-gradient(135deg,#1e3a8a,#0f172a)"></i>네이비</label>
+          <label><input type="radio" name="theme" value="navy"><i style="background:linear-gradient(135deg,#1e3a8a,#0b1023)"></i>네이비</label>
           <label><input type="radio" name="theme" value="white"><i style="background:linear-gradient(160deg,#fff,#f1f5f9)"></i>화이트</label>
-          <label><input type="radio" name="theme" value="black"><i style="background:linear-gradient(135deg,#27272a,#09090b)"></i>블랙</label>
+          <label><input type="radio" name="theme" value="black"><i style="background:linear-gradient(135deg,#2a2a2e,#0a0a0b)"></i>블랙</label>
+          <label><input type="radio" name="theme" value="forest"><i style="background:linear-gradient(135deg,#047857,#022c22)"></i>그린</label>
+          <label><input type="radio" name="theme" value="sunset"><i style="background:linear-gradient(135deg,#5b21b6,#be185d,#c2410c)"></i>선셋</label>
         </div>
       </fieldset>
       <fieldset>
@@ -176,6 +187,21 @@
       <button type="submit" class="btn primary">저장</button>
       <button type="button" class="btn" id="resetBtn" style="color:var(--danger)">명함 지우기</button>
     </form>
+  </section>
+
+  <!-- 받은 명함 (QR·링크로 연 사람에게 보이는 화면) -->
+  <section id="recv" hidden>
+    <header><h1>받은 명함</h1><span></span></header>
+    <div class="biz" id="rBiz"></div>
+    <p class="recvtop">아래 「연락처에 저장」을 누르면 휴대폰 연락처에 저장돼요.</p>
+    <div class="card"><div class="rows" id="rRows" style="margin-top:0;border-top:0;padding-top:0"></div></div>
+    <div class="actions">
+      <button class="btn primary wide" id="rSave">연락처에 저장</button>
+      <a class="btn" id="rCall">전화 걸기</a>
+      <a class="btn" id="rMail">이메일 보내기</a>
+      <button class="btn wide" id="rMine">나도 내 명함 만들기</button>
+    </div>
+    <div class="hint">저장한 연락처에는 이 명함 링크도 함께 들어가서<br>나중에 언제든 다시 볼 수 있어요.</div>
   </section>
 </main>
 
@@ -200,7 +226,22 @@ function hasContent(c) { return c && FIELDS.some(f => (c[f] || '').trim()); }
 
 // vCard 3.0 (아이폰 카메라·안드로이드 카메라/구글 렌즈 모두 읽음)
 function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
-function vcard(c) {
+// 명함 링크: 명함 내용을 주소 뒤(# 다음)에 넣는다. # 뒤는 서버로 전송되지 않는다.
+const PACK = ['family', 'given', 'org', 'dept', 'title', 'mobile', 'work', 'fax', 'email', 'url', 'adr', 'note', 'theme'];
+const BASE = location.origin + location.pathname.replace(/index\.html$/, '');
+function b64u(str) { let s = ''; new TextEncoder().encode(str).forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(t) { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(s, ch => ch.charCodeAt(0))); }
+function encodeCard(c) { const a = PACK.map(k => c[k] || ''); if (a[12] === 'white') a[12] = ''; while (a.length && !a[a.length - 1]) a.pop(); return b64u(JSON.stringify(a)); }
+function decodeCard(t) {
+  try {
+    const a = JSON.parse(unb64u(t)); if (!Array.isArray(a)) return null;
+    const c = {}; PACK.forEach((k, i) => { c[k] = typeof a[i] === 'string' ? a[i].slice(0, 300) : ''; });
+    return hasContent(c) ? c : null;
+  } catch { return null; }
+}
+function cardLink(c) { return BASE + '#v=' + encodeCard(c); }
+
+function vcard(c, link) {
   const L = ['BEGIN:VCARD', 'VERSION:3.0'];
   L.push(`N:${esc(c.family || '')};${esc(c.given || '')};;;`);
   L.push(`FN:${esc(fullName(c) || c.org || '')}`);
@@ -213,6 +254,7 @@ function vcard(c) {
   if (c.url) L.push(`URL:${c.url.trim()}`);
   if (c.adr) L.push(`ADR;TYPE=WORK:;;${esc(c.adr)};;;;`);
   if (c.note) L.push(`NOTE:${esc(c.note)}`);
+  if (link) { L.push(`item1.URL:${link}`); L.push('item1.X-ABLabel:명함 보기'); }
   L.push('END:VCARD');
   return L.join('\r\n');
 }
@@ -228,6 +270,7 @@ function asText(c) {
   if (c.email) t.push('✉️ ' + c.email);
   if (c.url) t.push('🔗 ' + c.url);
   if (c.adr) t.push('📍 ' + c.adr);
+  t.push('', '🪪 명함 보기·연락처 저장: ' + cardLink(c));
   return t.join('\n');
 }
 function fileName(c) { return (fullName(c) || '명함').replace(/[\\/:*?"<>|]/g, '') + '.vcf'; }
@@ -237,7 +280,12 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
-function qrSVG(c) { return QR.toSVG(QR.encode(vcard(c), 'L'), { border: 2 }); }
+function qrText(c) { return c.qrMode === 'direct' ? vcard(c) : cardLink(c); }
+function qrSVG(c, border) { return QR.toSVG(QR.encode(qrText(c), 'L'), { border: border || 2 }); }
+const HINT = {
+  card: '상대방이 카메라로 비추면 <b>이 명함 화면</b>이 열리고,<br>「연락처에 저장」을 누르면 연락처에 저장돼요.',
+  direct: '상대방이 카메라로 비추면 바로 「연락처에 추가」가 떠요.<br>인터넷이 없어도 되지만 명함 디자인은 안 보여요.'
+};
 
 // 명함 미리보기
 const ICON = {
@@ -248,19 +296,19 @@ const ICON = {
   url: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   adr: '<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'
 };
-function renderBiz(c) {
-  const biz = $('biz');
-  biz.className = 'biz' + (c.theme === 'white' ? ' t-white' : c.theme === 'black' ? ' t-black' : '');
-  const org = $('bOrg'); org.textContent = c.org || '';
-  if (c.dept) { const s = document.createElement('small'); s.textContent = c.dept; org.append(s); }
-  $('bMono').textContent = (c.family || c.given || c.org || '·').trim().charAt(0);
-  const nm = $('bName'); nm.textContent = fullName(c) || c.org || '';
-  if (c.title) { const s = document.createElement('span'); s.textContent = c.title; nm.append(s); }
-  const L = $('bLines'); L.innerHTML = '';
-  ['mobile', 'work', 'fax', 'email', 'url', 'adr'].filter(k => c[k]).slice(0, 4).forEach(k => {
+function renderBiz(el, c) {
+  el.className = 'biz' + ({ white: ' t-white', black: ' t-black', forest: ' t-forest', sunset: ' t-sunset' }[c.theme || 'white'] || '');
+  el.innerHTML = '<div class="b-top"><div class="b-org"></div><div class="b-mono"></div></div><div class="b-mid"><div class="b-name"></div></div><div class="b-lines"></div>';
+  const q = sel => el.querySelector(sel);
+  q('.b-org').textContent = c.org || '';
+  if (c.dept) { const s = document.createElement('small'); s.textContent = c.dept; q('.b-org').append(s); }
+  q('.b-mono').textContent = (c.family || c.given || c.org || '·').trim().charAt(0);
+  q('.b-name').textContent = fullName(c) || c.org || '';
+  if (c.title) { const t = document.createElement('div'); t.className = 'b-title'; t.textContent = c.title; q('.b-mid').append(t); }
+  ['mobile', 'work', 'email', 'url', 'fax', 'adr'].filter(k => c[k]).slice(0, 4).forEach(k => {
     const d = document.createElement('div');
     d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[k] + '</svg>';
-    const s = document.createElement('span'); s.textContent = c[k].replace(/^https?:\/\//, ''); d.append(s); L.append(d);
+    const s = document.createElement('span'); s.textContent = c[k].replace(/^https?:\/\//, ''); d.append(s); q('.b-lines').append(d);
   });
 }
 
@@ -270,7 +318,10 @@ function render() {
   $('emptyBox').hidden = has; $('cardBox').hidden = !has;
   $('toEdit').textContent = has ? '편집' : '';
   if (!has) return;
-  renderBiz(c);
+  renderBiz($('biz'), c);
+  const m = c.qrMode === 'direct' ? 'direct' : 'card';
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('qrHint').innerHTML = HINT[m];
   try { $('qr').innerHTML = qrSVG(c); } catch (e) { $('qr').textContent = e.message; }
 }
 
@@ -278,7 +329,7 @@ function render() {
 function showEdit() {
   const c = load() || {};
   FIELDS.forEach(f => { $('form').elements[f].value = c[f] || ''; });
-  $('form').elements.theme.value = c.theme || 'navy';
+  $('form').elements.theme.value = c.theme || 'white';
   $('view').hidden = true; $('edit').hidden = false; window.scrollTo(0, 0);
 }
 function showView() { $('edit').hidden = true; $('view').hidden = false; render(); window.scrollTo(0, 0); }
@@ -291,7 +342,8 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const c = {};
   FIELDS.forEach(f => { c[f] = $('form').elements[f].value.trim(); });
-  c.theme = $('form').elements.theme.value || 'navy';
+  c.theme = $('form').elements.theme.value || 'white';
+  c.qrMode = (load() || {}).qrMode || 'card';
   if (!c.family && !c.given && !c.org) { toast('이름이나 회사명은 꼭 넣어 주세요'); return; }
   save(c); showView(); toast('저장했어요');
 };
@@ -304,7 +356,7 @@ $('resetBtn').onclick = () => {
 let wake = null;
 async function openBig() {
   const c = load(); if (!hasContent(c)) return;
-  $('bigQr').innerHTML = QR.toSVG(QR.encode(vcard(c), 'L'), { border: 3 });
+  $('bigQr').innerHTML = qrSVG(c, 3);
   $('bigName').textContent = fullName(c) || c.org;
   $('big').classList.add('on');
   try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch {}
@@ -315,7 +367,13 @@ $('qr').onclick = openBig;
 $('big').onclick = closeBig;
 
 // 보내기: 연락처 파일(.vcf)을 문자·카톡 등으로. 파일 공유가 안 되는 곳은 글자로.
-function vcfFile(c) { return new File([vcard(c)], fileName(c), { type: 'text/vcard' }); }
+function vcfFile(c) { return new File([vcard(c, cardLink(c))], fileName(c), { type: 'text/vcard' }); }
+function downloadVcf(c) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(vcfFile(c)); a.download = fileName(c);
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 $('shareBtn').onclick = async () => {
   const c = load(); if (!hasContent(c)) return;
   const file = vcfFile(c);
@@ -330,11 +388,7 @@ $('shareBtn').onclick = async () => {
   location.href = 'sms:?&body=' + encodeURIComponent(asText(c));
 };
 $('vcfBtn').onclick = () => {
-  const c = load(); if (!hasContent(c)) return;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(vcfFile(c)); a.download = fileName(c);
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const c = load(); if (hasContent(c)) downloadVcf(c);
 };
 $('copyBtn').onclick = async () => {
   const c = load(); if (!hasContent(c)) return;
@@ -342,8 +396,45 @@ $('copyBtn').onclick = async () => {
   catch { toast('복사가 막혀 있어요. 「문자·메신저로 보내기」를 써 주세요'); }
 };
 
+$('mode').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = load(); if (!c) return;
+  c.qrMode = b.dataset.m; save(c); render();
+};
+
+// 받은 명함 화면
+let received = null;
+function showRecv(c) {
+  received = c;
+  $('view').hidden = true; $('edit').hidden = true; $('recv').hidden = false;
+  document.title = (fullName(c) || c.org) + ' 명함';
+  renderBiz($('rBiz'), c);
+  const rows = [['휴대폰', c.mobile], ['회사', c.work], ['팩스', c.fax], ['이메일', c.email], ['웹', c.url], ['주소', c.adr], ['메모', c.note]];
+  $('rRows').innerHTML = '';
+  rows.filter(r => r[1]).forEach(([k, v]) => {
+    const d = document.createElement('div');
+    const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    const b = document.createElement('span'); b.textContent = v;
+    d.append(a, b); $('rRows').append(d);
+  });
+  const tel = c.mobile || c.work;
+  $('rCall').hidden = !tel; if (tel) $('rCall').href = 'tel:' + tel.replace(/[^0-9+]/g, '');
+  $('rMail').hidden = !c.email; if (c.email) $('rMail').href = 'mailto:' + c.email;
+}
+$('rSave').onclick = () => { if (received) downloadVcf(received); };
+$('rMine').onclick = () => {
+  history.replaceState(null, '', BASE); received = null; document.title = '내 명함';
+  $('recv').hidden = true; showView();
+};
+function route() {
+  const m = location.hash.match(/^#v=([A-Za-z0-9_-]+)/);
+  const c = m && decodeCard(m[1]);
+  if (c) showRecv(c); else { $('recv').hidden = true; showView(); }
+}
+window.addEventListener('hashchange', route);
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-render();
+route();
 </script>
 </body>
 </html>
