@@ -12,6 +12,18 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>내 명함</title>
+<meta name="description" content="QR 하나로 주고받는 디지털 명함. 상대방은 카메라로 찍기만 하면 연락처에 저장돼요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="내 명함">
+<meta property="og:title" content="내 명함 · QR 디지털 명함">
+<meta property="og:description" content="QR 하나로 주고받는 디지털 명함. 눌러서 홈 화면에 앱으로 설치하세요.">
+<meta property="og:url" content="https://mskim8642-afk.github.io/mycard/">
+<meta property="og:image" content="https://mskim8642-afk.github.io/mycard/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="내 명함 · QR 디지털 명함">
+<meta name="twitter:image" content="https://mskim8642-afk.github.io/mycard/og.png">
 <style>
   :root {
     --bg: #f3f4f6; --card: #ffffff; --ink: #111827; --sub: #6b7280; --line: #e5e7eb;
@@ -110,6 +122,28 @@
 
   #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); background: #111827; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center; }
   #toast.on { opacity: 1; }
+  /* 설치 안내 */
+  .notice { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 40px 14px 14px; margin-bottom: 14px;
+            border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .notice img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
+  .notice .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; }
+  .notice .tx b { display: block; font-size: 15px; }
+  .notice .tx span { color: var(--sub); }
+  .notice .btn { padding: 10px 14px; font-size: 15px; flex: none; }
+  .notice .x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: none; color: var(--sub); font-size: 20px; cursor: pointer; }
+  .notice.stack { flex-wrap: wrap; }
+  .notice.stack .acts { display: flex; gap: 8px; width: 100%; }
+  .notice.stack .acts .btn { flex: 1; }
+  .steps { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; color: var(--ink); }
+  .steps li { display: flex; align-items: center; gap: 6px; }
+  .steps .ico { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--bg); color: var(--accent); flex: none; }
+  .steps .ico svg { width: 15px; height: 15px; }
+  #iosArrow { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6px); transform: translateX(-50%); z-index: 15;
+              color: var(--accent); filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); animation: bob 1.2s ease-in-out infinite; pointer-events: none; }
+  #iosArrow svg { width: 34px; height: 34px; display: block; }
+  @keyframes bob { 50% { transform: translate(-50%, 8px); } }
+  @media (prefers-reduced-motion: reduce) { #iosArrow { animation: none; } }
+
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -118,6 +152,33 @@
   <!-- 내 명함 -->
   <section id="view">
     <header><h1>내 명함</h1><button class="ghost" id="toEdit">편집</button></header>
+
+    <!-- 카톡·네이버 등 앱 안의 브라우저로 열렸을 때 -->
+    <div class="notice stack" id="inappBox" hidden>
+      <img src="icon-192.png" alt="">
+      <div class="tx"><b>Chrome이나 Safari에서 열어 주세요</b><span id="inappMsg">지금은 앱 안의 브라우저라 홈 화면에 설치할 수 없어요.</span></div>
+      <div class="acts"><button class="btn primary" id="inappOpen" hidden>Chrome에서 열기</button><button class="btn" id="inappCopy">링크 복사</button></div>
+    </div>
+
+    <!-- 안드로이드 Chrome: 설치 버튼 -->
+    <div class="notice" id="installBox" hidden>
+      <img src="icon-192.png" alt="">
+      <div class="tx"><b>홈 화면에 앱으로 설치</b><span>아이콘을 눌러 바로 열 수 있어요</span></div>
+      <button class="btn primary" id="installBtn">설치</button>
+      <button class="x" data-dismiss="installBox" aria-label="닫기">×</button>
+    </div>
+
+    <!-- 아이폰 Safari: 그림 안내 -->
+    <div class="notice" id="iosBox" hidden>
+      <img src="icon-192.png" alt="">
+      <div class="tx"><b>홈 화면에 앱으로 추가하기</b>
+        <ol class="steps">
+          <li>1. 화면 아래 <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg></span> 공유 버튼</li>
+          <li>2. <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> 「홈 화면에 추가」 → 「추가」</li>
+        </ol>
+      </div>
+      <button class="x" data-dismiss="iosBox" aria-label="닫기">×</button>
+    </div>
 
     <div class="card empty" id="emptyBox" hidden>
       <div style="font-size:44px">🪪</div>
@@ -211,6 +272,7 @@
   <div class="t">상대방 카메라로 비춰 주세요 · 화면을 누르면 닫혀요</div>
 </div>
 <div id="toast"></div>
+<div id="iosArrow" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></svg></div>
 
 <script src="qr.js"></script>
 <script>
@@ -433,8 +495,69 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
+// ── 설치 쉽게: 앱 안 브라우저 탈출 / 안드로이드 설치 버튼 / 아이폰 안내 ──
+const UA = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(UA);
+const inApp = (UA.match(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|SamsungBrowser\/[\d.]+.*CrossApp/i) || [''])[0];
+const isKakao = /KAKAOTALK/i.test(UA);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const DISMISS = 'mycard.dismiss';
+const dismissed = id => (localStorage.getItem(DISMISS) || '').split(',').includes(id);
+document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => {
+  const id = b.dataset.dismiss; $(id).hidden = true; if (id === 'iosBox') $('iosArrow').hidden = true;
+  localStorage.setItem(DISMISS, [(localStorage.getItem(DISMISS) || ''), id].filter(Boolean).join(','));
+});
+function chromeIntent(url) { return 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; }
+
+if (inApp && !standalone()) {
+  const here = location.href;
+  // 한 번만 자동으로 넘긴다(무한 반복 방지)
+  if (!sessionStorage.getItem('mycard.escaped')) {
+    sessionStorage.setItem('mycard.escaped', '1');
+    if (isAndroid) location.href = chromeIntent(here);
+    else if (isKakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here);
+  }
+  $('inappBox').hidden = false;
+  if (isAndroid) { $('inappOpen').hidden = false; $('inappOpen').onclick = () => { location.href = chromeIntent(location.href); }; }
+  else {
+    $('inappMsg').textContent = isKakao
+      ? '오른쪽 아래 ⋯(또는 공유) → 「다른 브라우저로 열기」를 누르거나, 링크를 복사해 Safari에 붙여 넣어 주세요.'
+      : '오른쪽 위 ⋯ 메뉴 → 「Safari로 열기」를 누르거나, 링크를 복사해 Safari에 붙여 넣어 주세요.';
+    if (isKakao) { $('inappOpen').hidden = false; $('inappOpen').textContent = 'Safari에서 열기'; $('inappOpen').onclick = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }; }
+  }
+  $('inappCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); toast('링크를 복사했어요. ' + (isIOS ? 'Safari' : 'Chrome') + ' 주소창에 붙여 넣으세요'); }
+    catch { prompt('이 링크를 복사하세요', location.href); }
+  };
+} else if (!standalone()) {
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e;
+    if (!isIOS && !dismissed('installBox')) $('installBox').hidden = false;
+  });
+  $('installBtn').onclick = async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const r = await deferred.userChoice.catch(() => null); deferred = null;
+    $('installBox').hidden = true;
+    if (r && r.outcome === 'accepted') toast('설치하고 있어요. 홈 화면을 확인해 보세요');
+  };
+  window.addEventListener('appinstalled', () => { $('installBox').hidden = true; toast('홈 화면에 설치했어요'); });
+  // 아이폰 Safari: 설치 버튼이 없어서 그림으로 안내 (iPad는 공유 버튼이 위에 있어 화살표 생략)
+  const isSafari = isIOS && /Safari/.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA);
+  if (isSafari && !dismissed('iosBox')) { $('iosBox').hidden = false; $('iosArrow').hidden = !/iPhone|iPod/.test(UA); }
+  if (isIOS && !isSafari && !dismissed('iosBox')) {
+    $('iosBox').hidden = false;
+    $('iosBox').querySelector('.steps').innerHTML = '<li>아이폰은 <b>Safari</b>에서만 홈 화면에 추가할 수 있어요.</li><li>링크를 복사해 Safari에서 열어 주세요.</li>';
+  }
+}
+// 받은 명함 화면에서는 설치 안내를 화살표까지 숨긴다
+window.addEventListener('hashchange', () => { if (!$('recv').hidden) $('iosArrow').hidden = true; });
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 route();
+if (!$('recv').hidden) $('iosArrow').hidden = true;
 </script>
 </body>
 </html>
