@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 명함">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>내 명함</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --card: #ffffff; --ink: #111827; --sub: #6b7280; --line: #e5e7eb;
+    --accent: #2563eb; --accent-ink: #ffffff; --danger: #dc2626;
+    --radius: 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0f17; --card: #161b26; --ink: #f3f4f6; --sub: #9ca3af; --line: #273042; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px); }
+  main { max-width: 460px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 16px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+  .ghost { background: none; border: 0; color: var(--accent); font-size: 16px; font-weight: 600; padding: 8px; cursor: pointer; }
+
+  .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); }
+  .who .name { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .who .role { color: var(--sub); margin-top: 4px; font-size: 15px; }
+  .rows { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; font-size: 15px; }
+  .rows div { display: flex; gap: 10px; word-break: break-all; }
+  .rows span.k { color: var(--sub); min-width: 52px; flex: none; }
+
+  .qrwrap { margin-top: 16px; background: #fff; border-radius: 14px; padding: 10px; display: flex; justify-content: center; cursor: zoom-in; }
+  .qrwrap svg { width: 100%; max-width: 300px; height: auto; display: block; }
+  .hint { text-align: center; color: var(--sub); font-size: 13px; margin-top: 8px; line-height: 1.5; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .btn { border: 0; border-radius: 14px; padding: 15px 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .btn.wide { grid-column: 1 / -1; }
+
+  .empty { text-align: center; padding: 40px 20px; }
+  .empty p { color: var(--sub); line-height: 1.6; }
+
+  form { display: grid; gap: 14px; }
+  fieldset { border: 0; margin: 0; padding: 16px; background: var(--card); border-radius: var(--radius); display: grid; gap: 12px; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 4px; float: left; width: 100%; }
+  label { display: grid; gap: 6px; font-size: 13px; color: var(--sub); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input, textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; width: 100%; }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  #big { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 24px; color: #111; }
+  #big.on { display: flex; }
+  #big .q { width: min(92vw, 92vh - 140px); }
+  #big .q svg { width: 100%; height: auto; display: block; }
+  #big .n { font-size: 22px; font-weight: 700; margin-top: 18px; }
+  #big .t { color: #6b7280; margin-top: 6px; font-size: 14px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); background: #111827; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90vw; text-align: center; }
+  #toast.on { opacity: 1; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- 내 명함 -->
+  <section id="view">
+    <header><h1>내 명함</h1><button class="ghost" id="toEdit">편집</button></header>
+
+    <div class="card empty" id="emptyBox" hidden>
+      <div style="font-size:44px">🪪</div>
+      <h2>명함을 만들어 볼까요?</h2>
+      <p>이름과 전화번호만 넣어도 돼요.<br>QR을 상대방 휴대폰 카메라에 보여 주면<br>바로 연락처에 저장돼요.</p>
+      <button class="btn primary wide" id="startEdit" style="width:100%">명함 만들기</button>
+    </div>
+
+    <div id="cardBox" hidden>
+      <div class="card">
+        <div class="who"><div class="name" id="vName"></div><div class="role" id="vRole"></div></div>
+        <div class="rows" id="vRows"></div>
+        <div class="qrwrap" id="qr" title="크게 보기"></div>
+        <div class="hint">상대방이 기본 카메라 앱으로 이 QR을 비추면<br>「연락처에 추가」가 떠요. 저장 전에 고칠 수도 있어요.</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary wide" id="bigBtn">QR 크게 보여 주기</button>
+        <button class="btn" id="shareBtn">문자·메신저로 보내기</button>
+        <button class="btn" id="vcfBtn">연락처 파일 저장</button>
+        <button class="btn wide" id="copyBtn">명함 글자로 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 편집 -->
+  <section id="edit" hidden>
+    <header><button class="ghost" id="cancelEdit">취소</button><h1>명함 편집</h1><button class="ghost" id="saveEdit">저장</button></header>
+    <form id="form" autocomplete="on">
+      <fieldset>
+        <legend>이름</legend>
+        <div class="two">
+          <label>성<input name="family" autocomplete="family-name" placeholder="홍"></label>
+          <label>이름<input name="given" autocomplete="given-name" placeholder="길동"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>회사</legend>
+        <label>회사명<input name="org" autocomplete="organization" placeholder="회사 이름"></label>
+        <div class="two">
+          <label>부서<input name="dept" placeholder="영상제작팀"></label>
+          <label>직함<input name="title" autocomplete="organization-title" placeholder="팀장"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>연락처</legend>
+        <label>휴대폰<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+        <label>회사 전화<input name="work" type="tel" inputmode="tel" placeholder="02-000-0000"></label>
+        <label>팩스<input name="fax" type="tel" inputmode="tel"></label>
+        <label>이메일<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label>
+        <label>웹사이트<input name="url" type="url" inputmode="url" placeholder="https://"></label>
+        <label>주소<input name="adr" autocomplete="street-address" placeholder="서울시 …"></label>
+      </fieldset>
+      <fieldset>
+        <legend>메모</legend>
+        <label>상대방 연락처의 메모에 들어가요<textarea name="note" placeholder="예: 2026 박람회에서 만남"></textarea></label>
+      </fieldset>
+      <button type="submit" class="btn primary">저장</button>
+      <button type="button" class="btn" id="resetBtn" style="color:var(--danger)">명함 지우기</button>
+    </form>
+  </section>
+</main>
+
+<div id="big" role="dialog" aria-label="QR 크게 보기">
+  <div class="q" id="bigQr"></div>
+  <div class="n" id="bigName"></div>
+  <div class="t">상대방 카메라로 비춰 주세요 · 화면을 누르면 닫혀요</div>
+</div>
+<div id="toast"></div>
+
+<script src="qr.js"></script>
+<script>
+'use strict';
+const KEY = 'mycard.v1';
+const FIELDS = ['family', 'given', 'org', 'dept', 'title', 'mobile', 'work', 'fax', 'email', 'url', 'adr', 'note'];
+const $ = id => document.getElementById(id);
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } }
+function save(c) { localStorage.setItem(KEY, JSON.stringify(c)); }
+function fullName(c) { return ((c.family || '') + (c.given || '')).trim(); }  // 한국식: 성+이름 붙여서
+function hasContent(c) { return c && FIELDS.some(f => (c[f] || '').trim()); }
+
+// vCard 3.0 (아이폰 카메라·안드로이드 카메라/구글 렌즈 모두 읽음)
+function esc(v) { return String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+function vcard(c) {
+  const L = ['BEGIN:VCARD', 'VERSION:3.0'];
+  L.push(`N:${esc(c.family || '')};${esc(c.given || '')};;;`);
+  L.push(`FN:${esc(fullName(c) || c.org || '')}`);
+  if (c.org || c.dept) L.push(`ORG:${esc(c.org || '')}${c.dept ? ';' + esc(c.dept) : ''}`);
+  if (c.title) L.push(`TITLE:${esc(c.title)}`);
+  if (c.mobile) L.push(`TEL;TYPE=CELL:${c.mobile.trim()}`);
+  if (c.work) L.push(`TEL;TYPE=WORK,VOICE:${c.work.trim()}`);
+  if (c.fax) L.push(`TEL;TYPE=WORK,FAX:${c.fax.trim()}`);
+  if (c.email) L.push(`EMAIL;TYPE=INTERNET,WORK:${c.email.trim()}`);
+  if (c.url) L.push(`URL:${c.url.trim()}`);
+  if (c.adr) L.push(`ADR;TYPE=WORK:;;${esc(c.adr)};;;;`);
+  if (c.note) L.push(`NOTE:${esc(c.note)}`);
+  L.push('END:VCARD');
+  return L.join('\r\n');
+}
+function asText(c) {
+  const t = [];
+  const head = [fullName(c), c.title].filter(Boolean).join(' ');
+  if (head) t.push(head);
+  const org = [c.org, c.dept].filter(Boolean).join(' · ');
+  if (org) t.push(org);
+  if (c.mobile) t.push('📱 ' + c.mobile);
+  if (c.work) t.push('☎️ ' + c.work);
+  if (c.fax) t.push('📠 ' + c.fax);
+  if (c.email) t.push('✉️ ' + c.email);
+  if (c.url) t.push('🔗 ' + c.url);
+  if (c.adr) t.push('📍 ' + c.adr);
+  return t.join('\n');
+}
+function fileName(c) { return (fullName(c) || '명함').replace(/[\\/:*?"<>|]/g, '') + '.vcf'; }
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+function qrSVG(c) { return QR.toSVG(QR.encode(vcard(c), 'L'), { border: 2 }); }
+
+function render() {
+  const c = load();
+  const has = hasContent(c);
+  $('emptyBox').hidden = has; $('cardBox').hidden = !has;
+  $('toEdit').textContent = has ? '편집' : '';
+  if (!has) return;
+  $('vName').textContent = fullName(c) || c.org || '';
+  $('vRole').textContent = [c.org, c.dept, c.title].filter(Boolean).join(' · ');
+  const rows = [['휴대폰', c.mobile], ['회사', c.work], ['팩스', c.fax], ['이메일', c.email], ['웹', c.url], ['주소', c.adr]];
+  $('vRows').innerHTML = '';
+  rows.filter(r => r[1]).forEach(([k, v]) => {
+    const d = document.createElement('div');
+    const a = document.createElement('span'); a.className = 'k'; a.textContent = k;
+    const b = document.createElement('span'); b.textContent = v;
+    d.append(a, b); $('vRows').append(d);
+  });
+  try { $('qr').innerHTML = qrSVG(c); } catch (e) { $('qr').textContent = e.message; }
+}
+
+// 화면 전환
+function showEdit() {
+  const c = load() || {};
+  FIELDS.forEach(f => { $('form').elements[f].value = c[f] || ''; });
+  $('view').hidden = true; $('edit').hidden = false; window.scrollTo(0, 0);
+}
+function showView() { $('edit').hidden = true; $('view').hidden = false; render(); window.scrollTo(0, 0); }
+
+$('toEdit').onclick = showEdit;
+$('startEdit').onclick = showEdit;
+$('cancelEdit').onclick = showView;
+$('saveEdit').onclick = () => $('form').requestSubmit();
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const c = {};
+  FIELDS.forEach(f => { c[f] = $('form').elements[f].value.trim(); });
+  if (!c.family && !c.given && !c.org) { toast('이름이나 회사명은 꼭 넣어 주세요'); return; }
+  save(c); showView(); toast('저장했어요');
+};
+$('resetBtn').onclick = () => {
+  if (!confirm('명함 정보를 이 휴대폰에서 지울까요?')) return;
+  localStorage.removeItem(KEY); showView();
+};
+
+// QR 크게 보기 (화면 꺼짐 방지)
+let wake = null;
+async function openBig() {
+  const c = load(); if (!hasContent(c)) return;
+  $('bigQr').innerHTML = QR.toSVG(QR.encode(vcard(c), 'L'), { border: 3 });
+  $('bigName').textContent = fullName(c) || c.org;
+  $('big').classList.add('on');
+  try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch {}
+}
+function closeBig() { $('big').classList.remove('on'); if (wake) { wake.release().catch(() => {}); wake = null; } }
+$('bigBtn').onclick = openBig;
+$('qr').onclick = openBig;
+$('big').onclick = closeBig;
+
+// 보내기: 연락처 파일(.vcf)을 문자·카톡 등으로. 파일 공유가 안 되는 곳은 글자로.
+function vcfFile(c) { return new File([vcard(c)], fileName(c), { type: 'text/vcard' }); }
+$('shareBtn').onclick = async () => {
+  const c = load(); if (!hasContent(c)) return;
+  const file = vcfFile(c);
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: fullName(c) + ' 명함', text: asText(c) });
+      return;
+    }
+    if (navigator.share) { await navigator.share({ title: fullName(c) + ' 명함', text: asText(c) }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  // 공유 기능이 없는 브라우저: 문자 앱 열기
+  location.href = 'sms:?&body=' + encodeURIComponent(asText(c));
+};
+$('vcfBtn').onclick = () => {
+  const c = load(); if (!hasContent(c)) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(vcfFile(c)); a.download = fileName(c);
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('copyBtn').onclick = async () => {
+  const c = load(); if (!hasContent(c)) return;
+  try { await navigator.clipboard.writeText(asText(c)); toast('복사했어요. 문자나 카톡에 붙여 넣으세요'); }
+  catch { toast('복사가 막혀 있어요. 「문자·메신저로 보내기」를 써 주세요'); }
+};
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
